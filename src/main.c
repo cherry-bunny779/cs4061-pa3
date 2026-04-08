@@ -32,6 +32,43 @@ int main(int argc, char* argv[]) {
 
     // --- YOUR CODE STARTS HERE ---
 
+    int num_workers = atoi(argv[1]);
+
+    // Load pre-trained weights from binary file
+    FILE* wf = fopen("data/weights.bin", "rb");
+    if (wf == NULL) {
+        perror("Failed to open weights.bin");
+        return 1;
+    }
+    fread(weights, sizeof(float), IMG_SIZE * NUM_CLASSES, wf);
+    fclose(wf);
+
+    // Declare timing structs and thread handles
+    struct timespec start, end;
+    pthread_t prod_thread;
+    pthread_t* workers = malloc(num_workers * sizeof(pthread_t));
+
+    // Record start time
+    clock_gettime(CLOCK_MONOTONIC, &start);
+
+    // Create producer thread (pass num_workers so it knows how many poison pills to send)
+    pthread_create(&prod_thread, NULL, producer, &num_workers);
+
+    // Create consumer (worker) threads
+    for (int i = 0; i < num_workers; i++) {
+        pthread_create(&workers[i], NULL, consumer, NULL);
+    }
+
+    // Join producer thread
+    pthread_join(prod_thread, NULL);
+
+    // Join all consumer threads
+    for (int i = 0; i < num_workers; i++) {
+        pthread_join(workers[i], NULL);
+    }
+
+    // Record end time
+    clock_gettime(CLOCK_MONOTONIC, &end);
 
     // --- YOUR CODE ENDS HERE ---
 
