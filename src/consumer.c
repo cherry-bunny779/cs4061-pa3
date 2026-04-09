@@ -30,7 +30,7 @@ void* consumer(void* arg) {
         head = (head + 1) % BUFFER_SIZE;
         count--;
 
-        // [Extra Credit] Signal producer that buffer is no longer full
+        // Signal producer that buffer is no longer full
         pthread_cond_signal(&not_full);
 
         pthread_mutex_unlock(&mutex);

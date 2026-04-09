@@ -40,10 +40,10 @@ void* producer(void* arg) {
         // Read 784 float32 pixel values for this image
         fread(task.pixels, sizeof(float), IMG_SIZE, img_file);
 
-        // Read label (stored as a single unsigned byte in the binary file)
-        unsigned char label_byte;
-        fread(&label_byte, sizeof(unsigned char), 1, lbl_file);
-        task.label = (int)label_byte;
+        // Read label (int32 per spec in section 2.1 of the writeup)
+        int label_val;
+        fread(&label_val, sizeof(int), 1, lbl_file);
+        task.label = label_val;
 
         // Store ground truth for accuracy verification
         ground_truth[i] = task.label;
@@ -51,7 +51,7 @@ void* producer(void* arg) {
         // --- Critical section: add task to circular buffer ---
         pthread_mutex_lock(&mutex);
 
-        // [Extra Credit] Wait while buffer is full
+        // Wait while buffer is full
         while (count == BUFFER_SIZE) {
             pthread_cond_wait(&not_full, &mutex);
         }
